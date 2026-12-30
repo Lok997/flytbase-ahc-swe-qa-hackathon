@@ -11,6 +11,7 @@ import { DeviceList } from '../components/DeviceList';
 import { SocketBadge } from '../components/SocketBadge';
 import { TelemetryPanel } from '../components/TelemetryPanel';
 import { VideoTile } from '../components/VideoTile';
+import { LiveIncidentPanel } from '../components/LiveIncidentPanel';
 
 const CesiumMap = lazy(() => import('../components/CesiumMap').then((m) => ({ default: m.CesiumMap })));
 
@@ -56,6 +57,7 @@ export function CockpitPage() {
           <CesiumMap />
         </Suspense>
         <VideoTile />
+        <LiveIncidentPanel />
       </main>
       <AlertToasts />
     </div>

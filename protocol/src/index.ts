@@ -217,3 +217,59 @@ export interface ActiveFault {
   until: number | null;
   value?: number;
 }
+
+export interface Incident {
+  id: string;
+  title: string;
+  status: 'active' | 'ended';
+  createdAt: number;
+  endedAt: number | null;
+  createdBy: string;
+}
+
+export interface Participant {
+  id: string;
+  name: string;
+  role: 'creator' | 'participant';
+  joinedAt: number;
+  lat: number | null;
+  lng: number | null;
+  isActive: boolean;
+}
+
+export interface IncidentMarker {
+  id: string;
+  incidentId: string;
+  label: string;
+  note: string;
+  lat: number;
+  lng: number;
+  createdBy: string;
+  createdAt: number;
+}
+
+export interface ChatMessage {
+  id: string;
+  incidentId: string;
+  senderName: string;
+  text: string;
+  target: 'all' | string;
+  createdAt: number;
+}
+
+export interface AuditEvent {
+  id: string;
+  incidentId: string;
+  type: string;
+  actor: string;
+  message: string;
+  timestamp: number;
+}
+
+export interface IncidentState {
+  incident: Incident;
+  participants: Participant[];
+  markers: IncidentMarker[];
+  messages: ChatMessage[];
+  auditEvents: AuditEvent[];
+}

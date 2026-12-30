@@ -10,6 +10,8 @@ import { SimClient } from './control/sim-client.js';
 import { VideoController } from './control/video.js';
 import { RetainedStore } from './socket/retained.js';
 import { attachSocket } from './socket/server.js';
+import { IncidentStore } from './incidents.js';
+import { incidentRouter } from './incidentRouter.js';
 
 export interface AppOptions {
   simSharedSecret: string;
@@ -66,6 +68,10 @@ export function createApp(opts: AppOptions) {
     droneIds: async () => (await sim.devices()).filter((d) => d.type === 'drone').map((d) => d.id),
   });
 
+  const incidentStore = new IncidentStore({
+    emit: (event, payload) => hub.io.emit(event, payload),
+  });
+
   app.use(cors({ origin: opts.corsOrigin.includes('*') ? '*' : opts.corsOrigin }));
   app.use(express.json());
   app.use((req, _res, next) => {
@@ -92,10 +98,11 @@ export function createApp(opts: AppOptions) {
   });
 
   app.use('/api/control', controlRouter(sim, video, faults));
+  app.use('/api', incidentRouter(incidentStore));
 
   app.get('/dashboard', (_req, res) => res.sendFile(join(publicDir, 'dashboard.html')));
   app.use('/dashboard', express.static(publicDir));
   app.get('/', (_req, res) => res.redirect('/dashboard'));
 
-  return { app, httpServer, io: hub.io, publish: hub.publish, sim, video, retained, faults };
+  return { app, httpServer, io: hub.io, publish: hub.publish, sim, video, retained, faults, incidentStore };
 }

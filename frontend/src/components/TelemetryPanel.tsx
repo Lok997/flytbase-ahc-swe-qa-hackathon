@@ -1,5 +1,8 @@
 import { useTelemetryStore } from '../store/telemetry.store';
 import { TESTIDS } from '../testids';
+import { useEffect, useState } from 'react';
+import { socketClient } from '../socket/socket-client';
+import { useIncidentStore } from '../store/incident.store';
 
 const WIND_DIRS = ['N/A', 'calm', 'N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
@@ -13,9 +16,18 @@ function windLabel(dir: number | undefined): string {
 }
 
 export function TelemetryPanel() {
+  const [, setTick] = useState(0);
+  const [socketStatus, setSocketStatus] = useState(socketClient.status);
+  useEffect(() => {
+    const interval = window.setInterval(() => setTick((tick) => tick + 1), 1000);
+    return () => window.clearInterval(interval);
+  }, []);
+  useEffect(() => socketClient.onStatus(setSocketStatus), []);
   const selected = useTelemetryStore((s) => s.selectedDeviceId);
   const devices = useTelemetryStore((s) => s.devices);
   const data = useTelemetryStore((s) => s.data);
+  const lastTelemetryAt = useTelemetryStore((s) => s.lastTelemetryAt);
+  const alwaysLive = useIncidentStore((s) => s.bugs.BUG_ALWAYS_LIVE_TELEMETRY);
 
   const device = devices.find((d) => d.id === selected);
   const droneId = device?.type === 'drone' ? device.id : device?.droneId;
@@ -25,6 +37,12 @@ export function TelemetryPanel() {
   const pos = drone?.global_position;
   const wind = dock?.weather.wind;
   const status = drone?.flight_status?.flight_status ?? 'unknown';
+  const age = droneId ? Date.now() - (lastTelemetryAt[droneId] ?? 0) : Number.POSITIVE_INFINITY;
+  const freshness = alwaysLive ? 'Live' : socketStatus !== 'connected' || age > 30000
+    ? 'Disconnected'
+    : age > 10000
+      ? 'Stale'
+      : 'Live';
 
   const rows: Array<{ label: string; value: string; testid: string }> = [
     { label: 'Battery', value: fmt(drone?.battery?.percent, '%', 0), testid: TESTIDS.telemetryBattery },
@@ -46,9 +64,12 @@ export function TelemetryPanel() {
     <section className="panel">
       <h2 className="panel-title">
         <span>Drone Telemetry{device ? ` · ${device.name}` : ''}</span>
-        <span data-testid={TESTIDS.statusFlight} className={`pill pill-${status}`}>
-          {status}
-        </span>
+        <div className="panel-pills">
+          <span data-testid={TESTIDS.droneFreshness} className={`freshness freshness-${freshness.toLowerCase()}`}>{freshness}</span>
+          <span data-testid={TESTIDS.statusFlight} className={`pill pill-${status}`}>
+            {status}
+          </span>
+        </div>
       </h2>
       <dl className="telemetry">
         {rows.map((r) => (

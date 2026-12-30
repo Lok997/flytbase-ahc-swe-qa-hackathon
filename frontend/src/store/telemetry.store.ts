@@ -38,6 +38,7 @@ export interface TelemetryState {
   devices: DeviceInfo[];
   selectedDeviceId: string | null;
   data: Record<string, DeviceData>;
+  lastTelemetryAt: Record<string, number>;
   track: Record<string, TrackPoint[]>;
   alerts: RigAlert[];
   /** Bumped by panTo(); the map flies to the device when it sees a new seq. */
@@ -56,17 +57,18 @@ export const useTelemetryStore = create<TelemetryState>((set, get) => ({
   selectedDeviceId: null,
   panRequest: null,
   data: {},
+  lastTelemetryAt: {},
   track: {},
   alerts: [],
 
   setDevices(devices) {
-    const { selectedDeviceId: current, data, track } = get();
+    const { selectedDeviceId: current, data, lastTelemetryAt, track } = get();
     const ids = new Set(devices.map((d) => d.id));
     const stillThere = current !== null && ids.has(current);
     const firstDrone = devices.find((d) => d.type === 'drone')?.id ?? devices[0]?.id ?? null;
     const prune = <T,>(rec: Record<string, T>): Record<string, T> =>
       Object.fromEntries(Object.entries(rec).filter(([id]) => ids.has(id)));
-    set({ devices, selectedDeviceId: stillThere ? current : firstDrone, data: prune(data), track: prune(track) });
+    set({ devices, selectedDeviceId: stillThere ? current : firstDrone, data: prune(data), lastTelemetryAt: prune(lastTelemetryAt), track: prune(track) });
   },
 
   select(deviceId) {
@@ -84,7 +86,10 @@ export const useTelemetryStore = create<TelemetryState>((set, get) => ({
     }
     set((s) => {
       const next: DeviceData = { ...(s.data[deviceId] ?? {}), [attribute]: payload };
-      const patch: Partial<TelemetryState> = { data: { ...s.data, [deviceId]: next } };
+      const patch: Partial<TelemetryState> = {
+        data: { ...s.data, [deviceId]: next },
+        lastTelemetryAt: { ...s.lastTelemetryAt, [deviceId]: Date.now() },
+      };
       if (attribute === 'global_position') {
         const p = (payload as GlobalPositionPayload).position;
         const prev = s.track[deviceId] ?? [];
@@ -108,6 +113,6 @@ export const useTelemetryStore = create<TelemetryState>((set, get) => ({
   },
 
   reset() {
-    set({ devices: [], selectedDeviceId: null, data: {}, track: {}, alerts: [], panRequest: null });
+    set({ devices: [], selectedDeviceId: null, data: {}, lastTelemetryAt: {}, track: {}, alerts: [], panRequest: null });
   },
 }));

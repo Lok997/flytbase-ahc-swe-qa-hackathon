@@ -1,4 +1,4 @@
-# Live Incident Response — Automated QA Suite Design Document
+# Live Incident Response ï¿½ Automated QA Suite Design Document
 
 ## 1. Overview & Objectives
 This document outlines the architecture, design decisions, and validation results for the automated end-to-end (E2E) QA testing suite built for the Live Incident Response web application (BASE_URL=http://localhost:4010, API_URL=http://localhost:4000). The suite ensures functional correctness, real-time telemetry accuracy, multi-user synchronization, and resilience against regressions inside a reproducible containerized environment.
