@@ -1,0 +1,49 @@
+{
+  "baseUrl": "http://localhost:4010",
+  "apiUrl": "http://localhost:4000",
+  "enabledOnStart": null,
+  "startedAt": "2026-12-30T06:55:09.728Z",
+  "summary": {
+    "passed": 2,
+    "failed": 3,
+    "total": 5
+  },
+  "results": [
+    {
+      "name": "Start and double-join participant",
+      "level": 1,
+      "status": "PASS",
+      "durationMs": 2058
+    },
+    {
+      "name": "Drone video source follows selected drone",
+      "level": 2,
+      "status": "FAIL",
+      "durationMs": 19633,
+      "message": "locator.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for getByTestId('device-row-drone-2')\n    - locator resolved to <li class=\"device-row \" data-testid=\"device-row-drone-2\">…</li>\n",
+      "screenshot": "qa-tests/screenshots/drone-video-source-follows-selected-drone-1798613631961.png"
+    },
+    {
+      "name": "Dropped telemetry changes freshness away from Live",
+      "level": 2,
+      "status": "PASS",
+      "durationMs": 18090
+    },
+    {
+      "name": "Real-time marker sync across two users",
+      "level": 3,
+      "status": "FAIL",
+      "durationMs": 29119,
+      "message": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n  - waiting for getByTestId('live-incident-participants') to be visible\n",
+      "screenshot": "qa-tests/screenshots/real-time-marker-sync-across-two-users-1798613679166.png"
+    },
+    {
+      "name": "Incident history has ordered key audit events",
+      "level": 3,
+      "status": "FAIL",
+      "durationMs": 21819,
+      "message": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n  - waiting for locator('.incident-content') to be visible\n",
+      "screenshot": "qa-tests/screenshots/incident-history-has-ordered-key-audit-events-1798613700994.png"
+    }
+  ]
+}

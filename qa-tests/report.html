@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Live Incident QA Report</title>
+<style>body{font:14px system-ui;background:#111;color:#eee;padding:24px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #444;padding:8px;text-align:left}th{background:#222}td:first-child{font-weight:bold}</style>
+</head><body><h1>Live Incident QA Report</h1><p>2 passed, 3 failed</p>
+<table><thead><tr><th>Status</th><th>Level</th><th>Test</th><th>Duration</th><th>Details</th></tr></thead><tbody>
+    <tr>
+      <td>PASS</td>
+      <td>L1</td>
+      <td>Start and double-join participant</td>
+      <td>2058 ms</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>FAIL</td>
+      <td>L2</td>
+      <td>Drone video source follows selected drone</td>
+      <td>19633 ms</td>
+      <td>locator.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for getByTestId('device-row-drone-2')
+    - locator resolved to <li class="device-row " data-testid="device-row-drone-2">…</li>
+<br><a href="./qa-tests/screenshots/drone-video-source-follows-selected-drone-1798613631961.png">Screenshot</a></td>
+    </tr>
+    <tr>
+      <td>PASS</td>
+      <td>L2</td>
+      <td>Dropped telemetry changes freshness away from Live</td>
+      <td>18090 ms</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>FAIL</td>
+      <td>L3</td>
+      <td>Real-time marker sync across two users</td>
+      <td>29119 ms</td>
+      <td>locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByTestId('live-incident-participants') to be visible
+<br><a href="./qa-tests/screenshots/real-time-marker-sync-across-two-users-1798613679166.png">Screenshot</a></td>
+    </tr>
+    <tr>
+      <td>FAIL</td>
+      <td>L3</td>
+      <td>Incident history has ordered key audit events</td>
+      <td>21819 ms</td>
+      <td>locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator('.incident-content') to be visible
+<br><a href="./qa-tests/screenshots/incident-history-has-ordered-key-audit-events-1798613700994.png">Screenshot</a></td>
+    </tr></tbody></table></body></html>
